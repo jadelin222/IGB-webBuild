@@ -22,13 +22,17 @@ async function createLandmarker(delegate) {
 
 async function start() {
   ht.state = 1;
+  ht.granted = false;
   try {
+    // Ask for the camera first, so the browser's permission prompt shows at once (the face model is a few MB).
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
+    ht.granted = true; // the game waits for this answer before it begins
+    if (!ht.running) { stopStream(); return; } // switched off while starting
     if (!landmarker) {
       try { landmarker = await createLandmarker("GPU"); }
       catch (e) { landmarker = await createLandmarker("CPU"); }
     }
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
-    if (!ht.running) { stopStream(); return; } // switched off while starting
+    if (!ht.running) { stopStream(); return; }
     if (!video) {
       video = document.createElement("video");
       video.playsInline = true;
